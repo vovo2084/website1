@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamble With Your Friends Strategy Hub</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-card-hover: #1c2a4a;
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --gold-dark: #a07628;
+            --text: #e0d6c8;
+            --text-muted: #a09a90;
+            --accent-red: #c0392b;
+            --accent-green: #27ae60;
+            --accent-blue: #2980b9;
+            --border: #2a3050;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(212, 168, 67, 0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(192, 57, 43, 0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 50%, rgba(41, 128, 185, 0.03) 0%, transparent 70%);
+            background-attachment: fixed;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(22, 33, 62, 0.85);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            transition: var(--transition);
+        }
+        .navbar.scrolled {
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            background: rgba(22, 33, 62, 0.95);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            gap: 16px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--gold-light);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        .nav-logo:hover {
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .nav-logo .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 15px rgba(212, 168, 67, 0.3);
+            flex-shrink: 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            list-style: none;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--gold-light);
+            background: rgba(212, 168, 67, 0.08);
+        }
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.6rem;
+            cursor: pointer;
+            padding: 6px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 24px 60px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 50px 20px 40px;
+            position: relative;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(212, 168, 67, 0.12);
+            color: var(--gold-light);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            border: 1px solid rgba(212, 168, 67, 0.25);
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: linear-gradient(180deg, #fff 30%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+            line-height: 1.2;
+        }
+        .hero .subtitle {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 30px;
+            font-weight: 400;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: 28px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            letter-spacing: 0.3px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-dark), #c8963e);
+            color: #1a1a2e;
+            box-shadow: 0 6px 24px rgba(212, 168, 67, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 34px rgba(212, 168, 67, 0.45);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--gold-light);
+            border: 2px solid rgba(212, 168, 67, 0.4);
+        }
+        .btn-outline:hover {
+            background: rgba(212, 168, 67, 0.08);
+            border-color: var(--gold-light);
+            transform: translateY(-3px);
+        }
+
+        .section-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .emoji {
+            font-size: 1.8rem;
+        }
+        .section-desc {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        section {
+            margin-top: 40px;
+            scroll-margin-top: 80px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px 24px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+            box-shadow: var(--shadow);
+        }
+        .card:hover {
+            border-color: rgba(212, 168, 67, 0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            background: var(--bg-card-hover);
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .card:hover::before {
+            opacity: 1;
+        }
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+        .card-icon.red {
+            background: rgba(192, 57, 43, 0.15);
+            color: #e74c3c;
+        }
+        .card-icon.green {
+            background: rgba(39, 174, 96, 0.15);
+            color: #2ecc71;
+        }
+        .card-icon.blue {
+            background: rgba(41, 128, 185, 0.15);
+            color: #3498db;
+        }
+        .card-icon.gold {
+            background: rgba(212, 168, 67, 0.15);
+            color: var(--gold-light);
+        }
+        .card-icon.purple {
+            background: rgba(155, 89, 182, 0.15);
+            color: #a569bd;
+        }
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+        .card .difficulty {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .diff-easy {
+            background: rgba(39, 174, 96, 0.15);
+            color: #2ecc71;
+        }
+        .diff-medium {
+            background: rgba(241, 196, 15, 0.15);
+            color: #f1c40f;
+        }
+        .diff-hard {
+            background: rgba(192, 57, 43, 0.15);
+            color: #e74c3c;
+        }
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .card .tip-box {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: rgba(212, 168, 67, 0.06);
+            border-radius: 10px;
+            border-left: 3px solid var(--gold);
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            font-weight: 500;
+        }
+        .tip-box strong {
+            color: #fff;
+        }
+
+        .beginner-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            box-shadow: var(--shadow);
+        }
+        .beginner-section ol {
+            padding-left: 20px;
+            color: var(--text-muted);
+            list-style: none;
+            counter-reset: step;
+        }
+        .beginner-section ol li {
+            counter-increment: step;
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+        .beginner-section ol li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 28px;
+            height: 28px;
+            background: var(--gold-dark);
+            color: #1a1a2e;
+            font-weight: 800;
+            font-size: 0.8rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .beginner-section ol li strong {
+            color: #fff;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .faq-question {
+            padding: 18px 22px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            user-select: none;
+            transition: var(--transition);
+        }
+        .faq-question:hover {
+            color: var(--gold-light);
+        }
+        .faq-question .arrow {
+            transition: var(--transition);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .faq-item.open .faq-question .arrow {
+            transform: rotate(180deg);
+            color: var(--gold-light);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+            padding: 0 22px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+            padding: 0 22px 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        footer a {
+            color: var(--gold-light);
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 64px;
+                left: 0;
+                right: 0;
+                background: rgba(22, 33, 62, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--border);
+                gap: 2px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            }
+            .nav-links.show {
+                display: flex;
+            }
+            .nav-links a {
+                padding: 12px 16px;
+                border-radius: 10px;
+                font-size: 1rem;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero {
+                padding: 30px 10px 30px;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .section-title {
+                font-size: 1.4rem;
+            }
+            .container {
+                padding: 12px 14px 40px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .nav-logo {
+                font-size: 1rem;
+            }
+            .nav-logo .icon {
+                width: 32px;
+                height: 32px;
+                font-size: 1.1rem;
+                border-radius: 8px;
+            }
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+            .card {
+                padding: 18px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <span class="icon">🎲</span>
+                <span>Gamble Strategy Hub</span>
+            </a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#games" class="active">Mini-Games</a></li>
+                <li><a href="#beginner">Beginner Guide</a></li>
+                <li><a href="#tips">Advanced Tips</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <header class="hero">
+            <span class="hero-badge">🎉 Multiplayer Party Gambling</span>
+            <h1>Gamble With Your Friends<br>Ultimate Strategy Hub</h1>
+            <p class="subtitle">
+                Master the rules and strategies for every mini-game. From roulette to poker, dice to slots — everything you need to dominate your friend group.
+            </p>
+            <div class="hero-cta">
+                <a href="#games" class="btn btn-primary">🎯 View Guides</a>
+                <a href="#beginner" class="btn btn-outline">📖 Get Started</a>
+            </div>
+        </header>
+
+        <section id="games">
+            <div class="section-title"><span class="emoji">🎮</span> Core Mini-Game Strategies</div>
+            <p class="section-desc">Click cards to explore detailed tactics. Each game includes difficulty and essential tips.</p>
+            <div class="card-grid">
+
+                <div class="card">
+                    <div class="card-icon red">🎡</div>
+                    <h3>Roulette</h3>
+                    <span class="difficulty diff-easy">Difficulty: Easy</span>
+                    <p>Classic European roulette with 37 numbers (0-36). Bet on single numbers, colors (red/black), odd/even, high/low, and more.</p>
+                    <div class="tip-box">
+                        <strong>💡 Core Strategy:</strong> Stick to outside bets (red/black, odd/even) for a ~48.6% win rate. Avoid frequent single-number bets for long-term stability.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon blue">🃏</div>
+                    <h3>Texas Hold'em</h3>
+                    <span class="difficulty diff-hard">Difficulty: Hard</span>
+                    <p>2 hole cards + 5 community cards to make the best 5-card hand. A game of psychology, probability, and nerve.</p>
+                    <div class="tip-box">
+                        <strong>💡 Core Strategy:</strong> Starting hand selection is critical — only play the top 15% of hands (AA, KK, QQ, AK suited). Position is power.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon green">🎲</div>
+                    <h3>Dice Duel</h3>
+                    <span class="difficulty diff-medium">Difficulty: Medium</span>
+                    <p>Roll dice and compare results. Raise, bluff, and psych out your opponent in this simple but intense showdown.</p>
+                    <div class="tip-box">
+                        <strong>💡 Core Strategy:</strong> Watch opponents' betting patterns. Frequent raises on low rolls often signal a bluff — call them down occasionally.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon gold">♠️</div>
+                    <h3>Blackjack</h3>
+                    <span class="difficulty diff-medium">Difficulty: Medium</span>
+                    <p>Get as close to 21 as possible without going over. Ace counts as 1 or 11; J/Q/K count as 10.</p>
+                    <div class="tip-box">
+                        <strong>💡 Core Strategy:</strong> Hit below 16, stand on 17+. Be conservative when dealer shows 2-6, aggressive against 7+. Never split 10s.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon purple">🎰</div>
+                    <h3>Slots</h3>
+                    <span class="difficulty diff-easy">Difficulty: Easy</span>
+                    <p>Pure luck game — pull the lever and watch the reels spin. Fixed payouts with typical return-to-player (RTP) of 85%-95%.</p>
+                    <div class="tip-box">
+                        <strong>💡 Core Strategy:</strong> Set a strict budget and quit while ahead. Pick high RTP machines. Small, frequent bets last longer than one big spin.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon green">🐴</div>
+                    <h3>Horse Racing</h3>
+                    <span class="difficulty diff-medium">Difficulty: Medium</span>
+                    <p>Multiple horses race; bet on the winner. Odds change dynamically based on horse attributes.</p>
+                    <div class="tip-box">
+                        <strong>💡 Core Strategy:</strong> Don't just back the favorite. Focus on mid-odds horses (3x-8x). Long shots can pay huge but manage your exposure.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="beginner">
+            <div class="section-title"><span class="emoji">🌟</span> Beginner's Guide</div>
+            <p class="section-desc">New to the game? Follow these 5 steps to get started quickly and avoid common pitfalls.</p>
+            <div class="beginner-section">
+                <ol>
+                    <li><strong>Understand the virtual currency</strong> The game uses chips; starting balance is usually 1,000. If you go broke, daily bonuses or spectating can replenish you. Keep it light — these aren't real funds.</li>
+                    <li><strong>Start with low-risk games</strong> Begin with <strong>Roulette (outside bets)</strong> or <strong>Slots (small wagers)</strong> to get a feel for the flow and observe how other players behave.</li>
+                    <li><strong>Learn basic probabilities</strong> Every game has a house edge. Roulette ~2.7%, Blackjack ~0.5%-2%. Choosing lower house-edge games improves your long-term outlook.</li>
+                    <li><strong>Observe your opponents' habits</strong> In multiplayer gambling, reading people matters more than the game rules. Notice who’s aggressive, who’s passive, and who tilts easily.</li>
+                    <li><strong>Set a stop-loss limit</strong> Decide the maximum you're willing to lose before each session and stop there. The fun is in the party, not the numbers.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="tips">
+            <div class="section-title"><span class="emoji">🔥</span> Advanced Gambling Tactics</div>
+            <p class="section-desc">Once you've mastered the basics, these techniques will give you an edge.</p>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon gold">🧠</div>
+                    <h3>Psychological Warfare</h3>
+                    <p>In poker and dice duels, <strong>reverse psychology</strong> is powerful. Occasionally raise big with weak hands (semi-bluff) and slow-play monsters to confuse opponents.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon blue">📊</div>
+                    <h3>Bankroll Management</h3>
+                    <p>Follow the <strong>"1% rule"</strong>: never bet more than 1-2% of your total chips on a single wager. Scale down after losses, scale up cautiously (max 5%) during hot streaks.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon red">🎯</div>
+                    <h3>Game Selection Strategy</h3>
+                    <p>If a friend is obviously a beginner at a certain game, choose that game. Conversely, <strong>avoid opponents' strongest games</strong> and steer the group toward your comfort zone.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq">
+            <div class="section-title"><span class="emoji">❓</span> Frequently Asked Questions</div>
+            <p class="section-desc">Common questions about the game and this strategy hub.</p>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question" tabindex="0">
+                        <span>🎮 How many players can join?</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        The game supports <strong>2-8 players</strong> online simultaneously. Most mini-games require at least 2, and some tournament modes allow rotating larger groups. 4-6 players is ideal for the best experience.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" tabindex="0">
+                        <span>💰 What if I run out of chips?</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        You usually receive <strong>daily free chip bonuses</strong> (around 200-500 chips). Watching others play can also earn small rewards. Some servers allow friends to gift chips. If all else fails, start a new room to reset.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" tabindex="0">
+                        <span>🔒 Is there a way to guarantee wins?</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        <strong>No.</strong> Every game has a built-in house edge, meaning the expected value for players is negative over the long run. This hub helps you <strong>improve your odds, reduce losses, and have more fun</strong> — not promise guaranteed wins. Please play responsibly.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" tabindex="0">
+                        <span>🆕 Will new games be added?</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        The development team regularly introduces new mini-games. This hub will be updated with guides for each new addition. Bookmark us and check back often.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>🎲 <strong>Gamble With Your Friends Strategy Hub</strong> — made for party gambling enthusiasts</p>
+        <p style="margin-top:4px;">This is a fan-made strategy site, not affiliated with the game's official team. Play smart, have fun.</p>
+        <p style="margin-top:8px;font-size:0.8rem;">MVP version · continuously updating · <a href="#">Send Feedback</a></p>
+    </footer>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('show');
+        });
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('show');
+                navLinks.querySelectorAll('a').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const faqItem = question.parentElement;
+                const isOpen = faqItem.classList.contains('open');
+                document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('open'));
+                if (!isOpen) {
+                    faqItem.classList.add('open');
+                }
+            });
+            question.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    question.click();
+                }
+            });
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navAs = navLinks.querySelectorAll('a');
+        window.addEventListener('scroll', () => {
+            let currentId = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (window.scrollY >= sectionTop) {
+                    currentId = section.getAttribute('id');
+                }
+            });
+            navAs.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === '#' + currentId) {
+                    a.classList.add('active');
+                }
+            });
+            if (window.scrollY < 200) {
+                navAs.forEach(a => a.classList.remove('active'));
+                navAs[0]?.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
